@@ -1,0 +1,61 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "type": "debugpy",
+      "request": "launch",
+      "console": "integratedTerminal",
+      "cwd": "${workspaceFolder}",
+      "justMyCode": true,
+      "name": "01 | Demo",
+      "program": "${workspaceFolder}/demo.py"
+    },
+    {
+      "type": "debugpy",
+      "request": "launch",
+      "console": "integratedTerminal",
+      "cwd": "${workspaceFolder}",
+      "justMyCode": true,
+      "name": "02 | Python tests",
+      "module": "unittest",
+      "args": [
+        "discover",
+        "-s",
+        "tests",
+        "-v"
+      ]
+    },
+    {
+      "type": "debugpy",
+      "request": "launch",
+      "console": "integratedTerminal",
+      "cwd": "${workspaceFolder}",
+      "justMyCode": true,
+      "name": "03 | Soon exercise",
+      "module": "unittest",
+      "args": [
+        "extra.test_soon",
+        "-v"
+      ]
+    },
+    {
+      "name": "04 | Form tests (Node)",
+      "type": "node",
+      "request": "launch",
+      "program": "${workspaceFolder}/tests/forms.cjs",
+      "cwd": "${workspaceFolder}",
+      "console": "integratedTerminal"
+    },
+    {
+      "type": "debugpy",
+      "request": "launch",
+      "console": "integratedTerminal",
+      "cwd": "${workspaceFolder}",
+      "justMyCode": true,
+      "name": "Testing panel",
+      "purpose": [
+        "debug-test"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,170 @@
+Order Lab for Arch Linux — local services only
+
+Read guide/README.md for the complete English 21-chapter course. Start a
+fresh Bash terminal in the directory containing this file. Follow chapters
+1–17, then 20–21. Chapters 18 and 19 are optional. Run the starter checks
+below before editing the examples. The Markdown checker verifies all 95
+examples, syntax, source consistency and internal links. Stop on the first
+unexpected error.
+
+    source ./env.sh
+    python doctor.py demo
+    python demo.py
+    python -m unittest discover -s tests -v
+    python check_docs.py
+    node tests/forms.cjs
+    node extra/check_summary.cjs
+
+The demo requires Python 3.10 or newer. The last two commands require Node.
+For debugging, open this folder in VS Code, set a breakpoint on line 19 of
+order_lab/rules.py and start "01 | Demo". Run the optional chapter 15
+exercise with python -m unittest extra.test_soon -v. Two subtests fail until
+you implement Soon. The sample answer is in extra/solution.py.
+
+The live Frappe v16 environment requires Python 3.14+, Node.js 24+, MariaDB
+11.8, Redis/Valkey 6+, Yarn 1.22+ and pip 25.3+. This repository's native
+service installer targets Arch Linux x86_64. Frappe officially lists macOS
+and Debian/Ubuntu as supported distributions; the Arch recipe is a
+community-maintained workshop path, not an official support claim. Prefer
+Debian 13+ or Ubuntu 24.04+ for a supported Linux installation.
+
+Use a dedicated Bash shell. env.sh redirects HOME, caches and temporary files
+to .lab for that shell. Close it to return to your regular environment. Always
+source env.sh from this directory before entering frappe-bench.
+
+## Install the local database and queue services
+
+The service installer targets Arch Linux on x86_64. It downloads a MariaDB
+11.8.10 binary tarball, builds Redis 7.4.12 from source, verifies both SHA-256
+checksums and places all service files under .lab/services-bin. It does not
+install system packages, register system services or require sudo. Standard
+host runtime libraries and the compiler toolchain remain OS dependencies;
+the installer does not copy system libraries into the project. Run workshop
+commands as your regular user, never through sudo; ./lab refuses root so the
+private data and password files stay owned by the account that uses them.
+
+    source ./env.sh
+    python doctor.py preflight
+
+Stop here and prepare the local Python and Node tools in chapter 3.
+Then use terminal S at the workshop root for the first installation.
+
+    source ./env.sh
+    python doctor.py tools
+    ./download.sh
+    ./extract.sh
+    source ./env.sh
+    ./test_install.sh
+    ./lab init
+
+For the first start and future sessions use these two lines in S:
+
+    source ./env.sh
+    ./lab start
+
+Keep this terminal open. The foreground launcher starts MariaDB and two Redis
+processes, bound only to 127.0.0.1. MariaDB listens on 13306, Redis cache on
+16379, and Redis queue on 16380. Press Ctrl+C in this terminal to stop all
+three processes cleanly.
+
+Once S reports readiness, use terminal B at the workshop root:
+
+    source ./env.sh
+    redis-cli -p 16379 ping
+    redis-cli -p 16380 ping
+    mariadb --no-defaults -h 127.0.0.1 -P 13306 -u root -p -e "SELECT 1"
+    python doctor.py data
+
+The MariaDB root password is generated once by ./lab init and stored in the
+private .lab.env file. Keep it private. Do not delete .lab/services/native
+while you need the database. The persistent service data is stored there.
+
+To repeat the installation checks after chapter 4, run:
+
+    ./test_install.sh
+
+This checks the local service binaries, MariaDB development headers and
+Connector/C library, plus the project toolchain. The full build also needs
+Git, npm, a C compiler, pkg-config and the other prerequisites in the guide.
+
+## First installation only (terminal B, chapter 5)
+
+Keep the generated frappe-bench inside this directory. The archive does not
+include a generated Bench; chapter 5 creates it from the version-16 branches.
+For Bench debugging, follow chapter 13 after installing the app in chapter 9.
+
+    cd "$ORDER_LAB_HOME"
+    bench init --frappe-branch version-16 --python "$(command -v python3.14)" --no-backups --skip-redis-config-generation --skip-assets frappe-bench
+    cd frappe-bench
+    source ../env.sh
+
+The first Bench setup downloads framework sources and therefore needs network
+access. Follow chapters 5 and 6 to configure local service endpoints, create
+the site, install ERPNext and start the development processes.
+
+## Daily startup after finishing chapter 5
+
+1. Start the services in S as above. Wait for readiness.
+2. Open A at the workshop root and follow chapter 6. Leave it running.
+3. Use B for chapter 6 and subsequent commands. Keep the Bench directory
+   open in the editor. Use C only for the optional SSH tunnel in chapter 18.
+
+Each fresh shell starts in order_workshop with source ./env.sh.
+For a Bench-labelled command, then cd "$ORDER_LAB_HOME/frappe-bench".
+Do not repeat service installation, bench init, new-site or install-app.
+Use the test site only for test data. The restore site is a separate target.
+
+## VS Code debugging (chapter 13)
+
+Keep .vscode/launch.json at the workshop root for the standalone exercises.
+The separate Bench template is templates/bench/.vscode/launch.json.
+In terminal B with env.sh already sourced, run:
+
+    cd "${ORDER_LAB_HOME:?Source env.sh first}/frappe-bench" &&
+      mkdir -p .vscode &&
+      cp -n ../templates/bench/.vscode/launch.json .vscode/launch.json &&
+      code .
+
+The destination is frappe-bench/.vscode/launch.json. If it already exists,
+cp -n leaves it unchanged. Merge only missing profiles from the template
+into the existing configurations array. Open frappe-bench in VS Code and
+follow chapter 13 to switch terminal A to Procfile.debug before pressing F5.
+
+## Stop or remove a site/app
+
+To stop the local development Bench, press Ctrl+C in the terminal running
+`honcho -f Procfile.lab start`. If you also want to stop the local MariaDB and
+Redis processes, press Ctrl+C in the separate terminal running `./lab start`.
+This does not delete site data. For temporarily pausing one site and for the
+backup-first site/app deletion commands, read chapters 6 and 17 in the English
+guide. Do not use `--no-backup` unless a separate verified backup exists or
+the site is intentionally disposable.
+
+On long paths env.sh creates the internal shortcut b -> frappe-bench for the
+optional Flow socket. It never replaces an existing entry. Use the real
+folder for editing. Keep the short path for Flow only. Run builds from the
+actual Bench folder with env -u FRAPPE_BENCH_ROOT bench build --force.
+
+For local MariaDB SDK builds, keep include/mariadb/mysql.h and libmariadb.so
+inside .lab/services-bin. env.sh recognizes lib, lib64 and
+lib/x86_64-linux-gnu. The Frappe v16 frontend may require a separate Yarn
+install under apps/frappe/island-toolchain. See chapter 5 before running
+bench build.
+
+To target the dedicated test or restore demo while its HTTP server is running,
+use python doctor.py app --site test-order.localhost or
+python doctor.py app --site restore-lab.localhost. The default is
+development.localhost on port 8000. The recovery site uses port 8001.
+
+Keep .lab.env and the entire .lab directory private. Do not send credentials,
+site_config.json or raw logs when asking for help.
+
+## Check the installed starter before changing it
+
+From the generated frappe-bench directory, run python -B ../install.py --check
+after applying the starter. A nonzero exit signals a mismatch or setup error.
+This compares tracked starter files and selected literal hook assignments.
+It ignores extra generated files. It never copies changes back. Review any
+differences before migrating edits. For the optional Flow overlay separately
+use ./env/bin/python -B ../install.py --flow --check with Flow installed.
+The service manager expects a user-owned regular .lab.env with mode 600.

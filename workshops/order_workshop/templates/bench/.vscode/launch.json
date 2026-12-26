@@ -1,0 +1,68 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "Order Lab | Frappe HTTP",
+      "type": "debugpy",
+      "request": "launch",
+      "python": "${workspaceFolder}/env/bin/python",
+      "program": "${workspaceFolder}/apps/frappe/frappe/utils/bench_helper.py",
+      "cwd": "${workspaceFolder}/sites",
+      "args": [
+        "frappe",
+        "serve",
+        "--port",
+        "8000",
+        "--noreload",
+        "--nothreading"
+      ],
+      "env": {
+        "DEV_SERVER": "1"
+      },
+      "justMyCode": false,
+      "console": "integratedTerminal"
+    },
+    {
+      "name": "Order Lab | Site tests",
+      "type": "debugpy",
+      "request": "launch",
+      "python": "${workspaceFolder}/env/bin/python",
+      "program": "${workspaceFolder}/apps/frappe/frappe/utils/bench_helper.py",
+      "cwd": "${workspaceFolder}/sites",
+      "args": [
+        "frappe",
+        "--site",
+        "test-order.localhost",
+        "run-tests",
+        "--module",
+        "order_lab.test_order_lab"
+      ],
+      "env": {
+        "DEV_SERVER": "1"
+      },
+      "justMyCode": false,
+      "console": "integratedTerminal"
+    },
+    {
+      "name": "Order Lab | Flow tool",
+      "type": "debugpy",
+      "request": "launch",
+      "python": "${workspaceFolder}/env/bin/python",
+      "program": "${workspaceFolder}/apps/frappe/frappe/utils/bench_helper.py",
+      "cwd": "${workspaceFolder}/sites",
+      "args": [
+        "frappe",
+        "--site",
+        "test-order.localhost",
+        "execute",
+        "order_lab.flow.debug_followups"
+      ],
+      "env": {
+        "DEV_SERVER": "1"
+      },
+      "justMyCode": false,
+      "console": "integratedTerminal",
+      "subProcess": true
+    }
+  ]
+}

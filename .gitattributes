@@ -1,0 +1,10 @@
+# Consistent text line endings across development hosts.
+* text=auto
+*.sh text eol=lf
+*.py text eol=lf
+*.cjs text eol=lf
+*.js text eol=lf
+*.json text eol=lf
+*.yml text eol=lf
+*.yaml text eol=lf
+workshops/order_workshop/lab text eol=lf

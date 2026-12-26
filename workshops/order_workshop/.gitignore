@@ -1,0 +1,6 @@
+.lab.env
+__pycache__/
+*.pyc
+.lab/
+frappe-bench/
+/b

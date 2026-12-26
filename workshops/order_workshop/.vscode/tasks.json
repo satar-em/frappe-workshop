@@ -1,0 +1,44 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "OmniRoute | Models",
+      "type": "process",
+      "command": "python",
+      "args": [
+        "${workspaceFolder}/check_route.py",
+        "${input:base}"
+      ],
+      "problemMatcher": [],
+      "presentation": {
+        "reveal": "always",
+        "focus": true,
+        "panel": "dedicated"
+      }
+    },
+    {
+      "label": "OmniRoute | Tool probe (may cost credits)",
+      "type": "process",
+      "command": "python",
+      "args": [
+        "${workspaceFolder}/check_route.py",
+        "${input:base}",
+        "--tool"
+      ],
+      "problemMatcher": [],
+      "presentation": {
+        "reveal": "always",
+        "focus": true,
+        "panel": "dedicated"
+      }
+    }
+  ],
+  "inputs": [
+    {
+      "id": "base",
+      "type": "promptString",
+      "description": "Gateway base URL hosted on your server (no key). Default uses a running SSH tunnel.",
+      "default": "http://127.0.0.1:22128/v1"
+    }
+  ]
+}

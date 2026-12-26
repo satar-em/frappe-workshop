@@ -1,0 +1,80 @@
+#!/usr/bin/env bash
+set -euo pipefail
+usage() {
+  cat <<'HELP'
+Order Lab local service manager
+
+Usage:
+  ./lab init       Create the private MariaDB root password file once
+  ./lab start      Start local MariaDB and both Redis services in foreground
+  ./lab native     Alias for start
+  ./lab status     Check the three local service ports
+  ./lab doctor preflight    Check Linux and build tools before installing
+  ./lab doctor tools        Check Python and Node tools before service setup
+  ./lab doctor     Run the host-level prerequisite checks
+  ./lab doctor app --site SITE
+  ./lab help       Show this help
+
+Stop the services with Ctrl+C in the terminal running ./lab start.
+Service data: .lab/services/native
+HELP
+}
+case "${1:-help}" in
+  help|-h|--help)
+    usage
+    exit 0
+    ;;
+esac
+if (( EUID == 0 )); then
+  echo "Run ./lab as a regular user, not root." >&2
+  exit 1
+fi
+cd -P -- "$(dirname -- "${BASH_SOURCE[0]}")"
+source ./env.sh
+
+for item in .lab.env .lab/services .lab/services/native .lab/services-bin; do
+  [[ ! -L "$item" ]] || { echo "Refusing symlink: $item" >&2; exit 1; }
+done
+
+if [[ "${1:-}" =~ ^(init|start|native)$ && -e .lab.env ]]; then
+  if [[ ! -f .lab.env || ! -O .lab.env || "$(stat -c %a -- .lab.env)" != 600 ]]; then
+    echo "Expected a user-owned regular .lab.env with mode 600. Inspect before retrying." >&2
+    exit 1
+  fi
+fi
+
+case "${1:-help}" in
+  init)
+    umask 077
+    if [[ -e .lab.env ]]; then
+      [[ -s .lab.env ]] || { echo "Empty .lab.env. Inspect it before retrying." >&2; exit 1; }
+      echo "Existing .lab.env left unchanged"
+      exit 0
+    fi
+    if [[ -e .lab/services/native/mysql || -e .lab/services/native/initialized ]]; then
+      echo "Existing database without .lab.env. Restore the original password file." >&2
+      exit 1
+    fi
+    (set -o noclobber; python -c 'import secrets; print("LAB_DB_PASSWORD=" + secrets.token_hex(24))' > .lab.env)
+    echo "Created private .lab.env. Keep it outside Git and backups shared with others."
+    ;;
+  start|native)
+    [[ -s .lab.env ]] || { echo "Run ./lab init on first use" >&2; exit 1; }
+    unset LAB_DB_PASSWORD
+    exec python "$ORDER_LAB_HOME/native.py"
+    ;;
+  status)
+    exec python "$ORDER_LAB_HOME/doctor.py" data
+    ;;
+  doctor)
+    shift
+    exec python "$ORDER_LAB_HOME/doctor.py" "${@:-host}"
+    ;;
+  help|-h|--help)
+    usage
+    ;;
+  *)
+    usage >&2
+    exit 2
+    ;;
+esac

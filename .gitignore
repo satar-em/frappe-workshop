@@ -1,0 +1,48 @@
+# Workshop runtime and credentials (at any depth)
+.lab/
+.lab.env
+frappe-bench/
+.env
+.env.*
+!.env.example
+!.env.sample
+site_config.json
+common_site_config.json
+common_site_config.before-lab
+*.pem
+*.key
+*.p12
+*.pfx
+*.sqlite
+*.sqlite3
+*.sql
+*.sql.gz
+logs/
+backups/
+*.log
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+.coverage.*
+htmlcov/
+*.egg-info/
+
+# JavaScript and build artifacts
+node_modules/
+dist/
+build/
+coverage/
+
+# Local editors and operating systems
+.idea/
+.DS_Store
+Thumbs.db
+*.swp
+*~
