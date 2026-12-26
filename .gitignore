@@ -21,7 +21,7 @@ logs/
 backups/
 *.log
 
-# Python 
+# Python
 __pycache__/
 *.py[cod]
 .venv/
